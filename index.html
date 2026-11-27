@@ -79,7 +79,7 @@
   h1 em { font-style: normal; color: var(--mint); }
   .temp { display: flex; align-items: center; gap: 12px; font: 12px var(--mono); color: var(--dim); margin: 0 0 18px; flex-wrap: wrap; }
   .temp input { width: 180px; accent-color: var(--mint); }
-  .temp output { color: var(--fg); min-width: 34px; }
+  .temp output { color: var(--fg); min-width: 4ch; }
   .p { margin: 0 0 14px; font-size: 17.5px; }
   .p b { font-weight: 600; }
   .cite { border-bottom: 1px dashed color-mix(in srgb, var(--mint) 70%, transparent); cursor: help; }
@@ -504,10 +504,10 @@
   /* ---------- temperature: same facts, wilder wording ---------- */
   const HEADS = [
     ["0.0", 'I build AI agents, and the <em>guardrails</em> that keep them honest.'],
-    ["0.4", 'I build agents that work, and the <em>guardrails</em> that keep them that way.'],
-    ["0.8", 'I build AI agents, then I <em>set traps</em> to see if they lie.'],
-    ["1.2", 'Agents do the work. I make sure they can’t <em>quietly delete the evidence</em>.'],
-    ["1.6", 'agents go brrr, but with <em>receipts</em> 🧾 and a monitor 👁'],
+    ["0.25", 'I build agents that work, and the <em>guardrails</em> that keep them that way.'],
+    ["0.5", 'I build AI agents, then I <em>set traps</em> to see if they lie.'],
+    ["0.75", 'Agents do the work. I make sure they can’t <em>quietly delete the evidence</em>.'],
+    ["1.0", 'agents go brrr, but with <em>receipts</em> 🧾 and a monitor 👁'],
   ];
   $("#temp").addEventListener("input", (e) => {
     const [t, h] = HEADS[e.target.value];
