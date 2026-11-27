@@ -3,7 +3,7 @@
 try 
 {
     $dbuser = 'group_21';
-    $dbpass = '885-479-849';
+    $dbpass = 'REDACTED';
     $dbhost = '10.17.50.126';
     $dbname='group_21';
     $conn = new PDO("pgsql:host=$dbhost;dbname=$dbname", $dbuser, $dbpass);

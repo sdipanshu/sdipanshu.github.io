@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Dipanshu Sharma",
+    "label": "Senior ML Engineer · AI agents and their guardrails",
+    "url": "https://sdipanshu.github.io/",
+    "summary": "Builds AI agents and the guardrails that keep them honest: production LLM and RAG pipelines, multi-agent safety research, and browser-agent security. Open to founding engineer, applied AI / agent engineer, agent infrastructure and AI safety / evals roles; remote or relocation, needs visa sponsorship to relocate.",
+    "profiles": [
+      { "network": "GitHub", "username": "sdipanshu", "url": "https://github.com/sdipanshu" },
+      { "network": "LinkedIn", "username": "sdipanshu", "url": "https://www.linkedin.com/in/sdipanshu/" },
+      { "network": "X", "username": "sdipanshu90", "url": "https://x.com/sdipanshu90" }
+    ]
+  },
+  "work": [
+    { "name": "Leena AI", "position": "Senior ML Engineer", "startDate": "2025-12", "summary": "Scaling LLM and RAG-based NLP pipelines to the next million users." },
+    { "name": "Barco", "position": "Senior Software Engineer", "startDate": "2021-07", "endDate": "2025-12", "highlights": ["Built agentic workflows for control-room operators", "Event-streaming backends handling 2B+ events/hour with real-time alerting for 200K+ IoT devices"] },
+    { "name": "Samsung Electronics", "position": "Summer Intern", "startDate": "2020-05", "endDate": "2020-07", "summary": "Deep learning for image resolution scaling." }
+  ],
+  "education": [
+    { "institution": "Indian Institute of Technology Delhi", "area": "Electrical Engineering", "studyType": "B.Tech", "startDate": "2017", "endDate": "2021" }
+  ],
+  "projects": [
+    { "name": "Ghost Tab", "startDate": "2026-11", "url": "https://github.com/sdipanshu/ghost-tab", "description": "Chrome extension that lets AI agents use a signed-in browser safely.", "highlights": ["Rules enforced by Chrome (declarativeNetRequest), no history left behind", "Multi-agent provenance on a hash-chained, tamper-evident receipt", "Detects and locks down extensions hijacking an agent (ClaudeBleed-style)", "End-to-end tests driving a real Chrome"] },
+    { "name": "Whisper, Don't Erase: how colluding agents choose channels and react to being watched", "startDate": "2026-10", "url": "https://github.com/sdipanshu/agent-collusion-channel-study", "description": "Apart Research AI Collusion Sprint project built on Colosseum.", "highlights": ["Late-revealed monitor makes agents erase incriminating posts: +2.0 per episode [1.17, 2.83], replicated on GLM", "Transparent monitoring pushes coordination private: public coalition talk 3.7 → 0.04 per episode", "~18 pre-registered arms, positive controls, bootstrap CIs, labels validated (κ = 0.88)"] },
+    { "name": "open-recruiter", "description": "OpenEnv RL environment: an LLM screens candidates against adversarial fake profiles; trained with GRPO; audited and patched reward-hacking exploits. Code release pending." },
+    { "name": "reddit-mod-env", "url": "https://github.com/sdipanshu/reddit_moderator_openenv_hackathon", "description": "OpenEnv RL environment for tiered content moderation on r/science." }
+  ],
+  "skills": [
+    { "name": "AI agents", "keywords": ["LLM agents", "RAG", "tool use", "evaluations", "RL environments", "GRPO"] },
+    { "name": "AI safety", "keywords": ["multi-agent safety", "AI control and monitoring", "red-teaming", "prompt injection", "pre-registration", "bootstrap confidence intervals"] },
+    { "name": "Engineering", "keywords": ["distributed systems", "event streaming", "Chrome extensions (MV3)", "Python", "JavaScript"] }
+  ],
+  "meta": { "lastModified": "2026-11-27" }
+}
