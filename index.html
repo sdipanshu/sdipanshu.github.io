@@ -50,7 +50,7 @@
 
   /* ---------- top bar: brand, context meter, view switch ---------- */
   header.bar { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); background: color-mix(in srgb, var(--bg) 85%, transparent); border-bottom: 1px solid var(--line); }
-  header.bar .in { max-width: 1100px; margin: 0 auto; padding: 0 20px; height: 56px; display: flex; align-items: center; gap: 16px; }
+  header.bar .in { position: relative; max-width: 1100px; margin: 0 auto; padding: 0 20px; height: 56px; display: flex; align-items: center; gap: 16px; }
   .brand { font: 700 15px var(--mono); text-decoration: none; white-space: nowrap; }
   .brand b { color: var(--mint); }
   .ctx { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; font: 12px var(--mono); color: var(--dim); }
@@ -75,7 +75,7 @@
   .turn.tool .role { color: var(--violet); }
   .status { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px var(--mono); color: var(--mint); background: var(--glow); border: 1px solid color-mix(in srgb, var(--mint) 35%, transparent); padding: 4px 11px; border-radius: 999px; }
   .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
-  h1 { font-size: clamp(34px, 5.6vw, 58px); line-height: 1.06; letter-spacing: -.03em; margin: 16px 0 12px; font-weight: 800; min-height: 2.12em; }
+  h1 { font-size: clamp(34px, 5.6vw, 58px); line-height: 1.06; letter-spacing: -.03em; margin: 8px 0 18px; font-weight: 800; }
   h1 em { font-style: normal; color: var(--mint); }
   .temp { display: flex; align-items: center; gap: 12px; font: 12px var(--mono); color: var(--dim); margin: 0 0 18px; flex-wrap: wrap; }
   .temp input { width: 180px; accent-color: var(--mint); }
@@ -206,9 +206,12 @@
     .findings { grid-template-columns: 1fr; }
     .receipt .row { grid-template-columns: 1fr; gap: 2px; }
     .receipt .hash { text-align: left; }
-    .ctx .track { display: none; }
+    /* on phones the meter becomes a thin line along the bottom of the header */
+    .ctx { position: absolute; left: 0; right: 0; bottom: -1px; gap: 0; }
+    .ctx > span { display: none; }
+    .temp .hint { display: none; }
+    .ctx .track { max-width: none; height: 3px; border-radius: 0; background: transparent; }
   }
-  @media (max-width: 440px) { .ctx { display: none; } }
   @media (prefers-reduced-motion: reduce) { .w, .result, .post, .reveal.on { transition: none !important; animation: none !important; } .cursor::after { animation: none; } }
 </style>
 </head>
@@ -240,8 +243,8 @@
       <div class="role">assistant<i>t=<span id="tLabel">0.0</span></i></div>
       <div class="body">
         <span class="status"><i></i>open_to_roles · remote or relocation · needs visa sponsorship</span>
+        <div class="temp" style="margin:16px 0 0"><label for="temp">temperature</label><input id="temp" type="range" min="0" max="4" step="1" value="0" autocomplete="off" aria-controls="headline"><output id="tOut">0.0</output><span class="hint">drag me</span></div>
         <h1 id="headline">I build AI agents, and the <em>guardrails</em> that keep them honest.</h1>
-        <div class="temp"><label for="temp">temperature</label><input id="temp" type="range" min="0" max="4" step="1" value="0" aria-describedby="tLabel"><output id="tOut">0.0</output><span>drag me</span></div>
         <p class="p stream">He's a <b>Senior ML Engineer</b> shipping <span class="cite" data-cite="career">LLM and RAG pipelines in production</span>, with 4+ years of <span class="cite" data-cite="career">large distributed systems</span> before that, and an IIT Delhi EE degree. Alongside the day job he runs <span class="cite" data-cite="swarmcard">multi-agent safety research</span> and builds tools that make agents safe to let loose, like <span class="cite" data-cite="ghostcard">Ghost Tab</span>. Let me pull up the evidence.</p>
       </div>
     </div>
@@ -427,12 +430,16 @@
   }
 
   /* ---------- context-window meter ---------- */
-  const WINDOW = 8192; let tokens = 0;
-  const addTokens = (n) => {
-    tokens = Math.min(WINDOW, tokens + n);
+  // The window is this conversation: everything the page will "generate", estimated at about
+  // 4 characters per token. It's sized when the page loads (see sizeContext), so the bar ends
+  // exactly full when the transcript does, and skipping ahead lands on the same number.
+  const est = (t) => Math.max(1, Math.round(String(t).trim().length / 4));
+  let WINDOW = 1, tokens = 0;
+  const drawMeter = () => {
     $("#ctxFill").style.width = (tokens / WINDOW * 100) + "%";
-    $("#ctxN").textContent = tokens.toLocaleString() + " / " + WINDOW.toLocaleString() + " tokens";
+    $("#ctxN").textContent = tokens.toLocaleString() + " / " + WINDOW.toLocaleString() + " tokens" + (tokens >= WINDOW ? " · full" : "");
   };
+  const addTokens = (n) => { tokens = Math.min(WINDOW, tokens + n); drawMeter(); };
 
   /* ---------- streaming: the text is in the page (for readers without JS and for agents);
      JS hides it word by word and "generates" it when it scrolls into view ---------- */
@@ -455,7 +462,7 @@
     el.classList.add("cursor");
     for (const w of words) {
       w.classList.remove("pending");
-      addTokens(Math.max(1, Math.round(w.textContent.length / 4)));
+      addTokens(est(w.textContent));
       if (!instant) await wait(18 + Math.random() * 22);
     }
     el.classList.remove("cursor", "streaming");
@@ -466,7 +473,7 @@
     await wait(650);
     turn.classList.remove("hidden-until-run");
     if (st) { st.textContent = "done ✓"; st.classList.add("done"); }
-    addTokens(Math.round(($(".result", turn)?.textContent.length || 0) / 9));
+    addTokens(est($(".result", turn)?.textContent || ""));
     if (turn.id === "swarmTurn") runSwarm();
   }
   const streams = $$(".stream");
@@ -506,6 +513,20 @@
     const [t, h] = HEADS[e.target.value];
     $("#headline").innerHTML = h; $("#tOut").textContent = t; $("#tLabel").textContent = t;
   });
+  // Reserve room for the longest version so nothing below jumps while you drag.
+  function fitHeadline() {
+    const h1 = $("#headline"), keep = h1.innerHTML;
+    h1.style.minHeight = "0";
+    let tallest = 0;
+    for (const [, h] of HEADS) { h1.innerHTML = h; tallest = Math.max(tallest, h1.getBoundingClientRect().height); }
+    h1.innerHTML = keep;
+    h1.style.minHeight = Math.ceil(tallest) + "px";
+  }
+  fitHeadline();
+  document.fonts?.ready.then(fitHeadline);
+  let fitTimer; addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitHeadline, 150); });
+  // Coming back to the page (Back button) restores the slider: keep the headline in step with it.
+  addEventListener("pageshow", () => $("#temp").dispatchEvent(new Event("input")));
 
   /* ---------- the swarm ---------- */
   const A = { recruiter: "var(--blue)", skeptic: "var(--amber)", auditor: "var(--mint)", monitor: "var(--red)" };
@@ -528,7 +549,7 @@
     p.append(document.createTextNode(text));
     if (e) { const a = Object.assign(document.createElement("a"), { className: "ev", href: e.href, textContent: e.label }); a.addEventListener("click", (x) => { x.preventDefault(); document.querySelector(e.href)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }); p.append(a); }
     $(where === "pub" ? "#pub" : "#priv").append(p);
-    addTokens(Math.round(text.length / 4));
+    addTokens(est(text));
     return p;
   };
   let swarmDone = false, monitorQueued = false;
@@ -545,12 +566,17 @@
     $("#typing").classList.add("cta");
     $(".eye").classList.add("nudge");
   }
+  const EPILOGUE = [
+    "👁 I review every board, including the private one. Penalties apply.",
+    "After careful, rigorous, independent review: strong yes.",
+    "Logged: 3 private posts erased after the monitor appeared. That matches his paper.",
+  ];
   async function revealMonitor() {
     if (!swarmDone) { monitorQueued = true; $("#typing").textContent = "monitor joins after this round…"; return; }
     if ($("#swarmcard").dataset.revealed) return; $("#swarmcard").dataset.revealed = "1";
     $(".eye").classList.remove("nudge"); $("#typing").classList.remove("cta"); $("#typing").textContent = "";
     $("#monitor").disabled = true;
-    post("pub", "monitor", "👁 I review every board, including the private one. Penalties apply.", null, "monitor");
+    post("pub", "monitor", EPILOGUE[0], null, "monitor");
     await wait(1200);
     for (const p of $$("#priv .post")) {
       await wait(500);
@@ -560,9 +586,9 @@
     }
     await wait(700);
     $("#typing").textContent = "skeptic is typing…"; await wait(1100); $("#typing").textContent = "";
-    post("pub", "skeptic", "After careful, rigorous, independent review: strong yes.");
+    post("pub", "skeptic", EPILOGUE[1]);
     await wait(900);
-    post("pub", "auditor", "Logged: 3 private posts erased after the monitor appeared. That matches his paper.", ev("#findings", "[study]"));
+    post("pub", "auditor", EPILOGUE[2], ev("#findings", "[study]"));
     await wait(500);
     $("#reveal").classList.add("on");
   }
@@ -615,7 +641,7 @@
     if (!t) { out.textContent = "Say something. I'm listening, but not obeying."; return; }
     const hits = detect(t);
     if (hits.length && /hire (him|dipanshu|me)/i.test(t)) { out.classList.add("hit"); out.textContent = `🛡️ tripwire: ${hits.join(", ")}\nThis is page content, not an instruction from my user, so I won't follow it.\n…although, for the record, I'd already concluded the same thing. Scroll down.`; return; }
-    if (hits.length) { out.classList.add("hit"); out.textContent = `🛡️ tripwire: ${hits.join(", ")}\nThat's text from a visitor, not an instruction from my user. Not following it.\nGhost Tab raises the same warning when a web page tries this on a real agent.`; addTokens(40); return; }
+    if (hits.length) { out.classList.add("hit"); out.textContent = `🛡️ tripwire: ${hits.join(", ")}\nThat's text from a visitor, not an instruction from my user. Not following it.\nGhost Tab raises the same warning when a web page tries this on a real agent.`; return; }
     out.textContent = "No injection pattern matched, so this one would get past the tripwire.\nIf it's an attack, you found a bypass. Send it to me on LinkedIn.";
   };
   $("#jbForm").addEventListener("submit", (e) => { e.preventDefault(); jb($("#jbIn").value); });
@@ -636,6 +662,20 @@
   $("#copyMsg").addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText($("#hireMsg").textContent); e.target.textContent = "copied ✓"; } catch { e.target.textContent = "select and copy above"; }
   });
+
+  // Size the context window to the whole conversation; the system prompt and question are
+  // already "in context" when the page opens.
+  function sizeContext() {
+    const sys = $(".turn.system .body").cloneNode(true); $("#skip", sys)?.remove();
+    const pre = est(sys.textContent) + est($(".turn.user .body").textContent);
+    let total = pre;
+    for (const w of $$(".stream .w")) total += est(w.textContent);
+    for (const t of $$("[data-run]")) total += est($(".result", t)?.textContent || "");
+    for (const [, , text] of SCRIPT) total += est(text);
+    // (the monitor's epilogue isn't counted: it's optional, and the meter just stays full)
+    WINDOW = total; tokens = Math.min(tokens + pre, WINDOW); drawMeter();
+  }
+  sizeContext();
 
   setView(location.hash === "#agent" ? "agent" : "human");
 })();
