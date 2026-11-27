@@ -3,7 +3,7 @@
 try 
 {
     $dbuser = 'group_21';
-    $dbpass = '885-479-849';
+    $dbpass = 'REDACTED';
     $dbhost = '10.17.50.126';
     $dbname='group_21';
     $conn = new PDO("pgsql:host=$dbhost;dbname=$dbname", $dbuser, $dbpass);
@@ -28,7 +28,7 @@ while (($row = $statement->fetch(PDO::FETCH_ASSOC))) {
 }
 echo $display;*/
 var_dump($row);
-/* $conn =new PDO('psql:host=10.17.50.126;dbname=group_21','group_21','885-479-849');
+/* $conn =new PDO('psql:host=10.17.50.126;dbname=group_21','group_21','REDACTED');
 if(!$conn) 
 {
   echo pg_last_error();
