@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dipanshu Sharma: agents and their guardrails</title>
+<title>Dipanshu Is All You Need · Dipanshu Sharma</title>
 <meta name="description" content="Dipanshu Sharma builds AI agents and the guardrails that keep them honest: production LLM/RAG, multi-agent safety research, browser-agent security. Open to roles: remote or relocation (needs visa sponsorship).">
-<meta property="og:title" content="Dipanshu Sharma: agents and their guardrails">
+<meta property="og:title" content="Dipanshu Is All You Need · Dipanshu Sharma">
 <meta property="og:description" content="Senior ML Engineer and multi-agent safety researcher. This page is an LLM transcript, and a swarm of agents debates whether to hire him.">
 <meta property="og:image" content="https://sdipanshu.github.io/ghost-tab/demo.gif">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%237cf0b4'%3Eds%3C/text%3E%3C/svg%3E">
@@ -149,6 +149,46 @@
   .stat { font: 700 24px var(--mono); color: var(--mint); letter-spacing: -.02em; }
   .ci { font: 11.5px var(--mono); color: var(--dim); }
   .findings p { margin: 6px 0 0; font-size: 13.5px; color: var(--mut); }
+
+  /* ---------- Dipanshu Is All You Need: attention block, softmax, probe ---------- */
+  .paper { text-align: center; margin-bottom: 6px; }
+  .paper h3 { font: 700 clamp(22px, 3.4vw, 30px)/1.15 "Times New Roman", Georgia, serif; letter-spacing: 0; margin: 2px 0 2px; }
+  .paper .by { font: 13px Georgia, serif; color: var(--mut); }
+  .heads { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 14px 0 6px; }
+  .heads button { font: 600 12px var(--mono); color: var(--mut); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 5px 11px; cursor: pointer; }
+  .heads button[aria-pressed="true"] { color: var(--bg); background: var(--mint); border-color: var(--mint); }
+  .attn { position: relative; padding: 10px 0 4px; }
+  .attn svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arc { fill: none; stroke: var(--mint); stroke-linecap: round; transition: stroke-opacity .5s, stroke-width .5s; }
+  .toks { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .tok { font: 500 12.5px var(--mono); color: var(--fg); padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer;
+    background: color-mix(in srgb, var(--mint) calc(var(--w, 0) * 38%), var(--panel2)); transition: background .5s; }
+  .tok small { margin-left: 6px; color: var(--mut); font-size: 11px; }
+  .tok:hover { border-color: var(--mint); }
+  .query { position: relative; z-index: 1; display: flex; justify-content: center; margin-top: 64px; }
+  .tok.q { color: var(--violet); border-color: var(--violet); font-weight: 700; background: var(--panel2); cursor: default; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 18px 0 10px; font: 12px var(--mono); color: var(--dim); }
+  .stack span.b { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); transition: all .35s; }
+  .stack span.b.lit { color: var(--fg); border-color: var(--mint); box-shadow: 0 0 14px var(--glow); }
+  .lens { text-align: center; font: 12px var(--mono); color: var(--dim); min-height: 18px; }
+  .lens b { color: var(--fg); font-weight: 500; }
+  .sm { display: grid; gap: 8px; margin: 14px auto 6px; max-width: 520px; }
+  .sm .r { display: grid; grid-template-columns: 110px 1fr 70px; gap: 10px; align-items: center; font: 13px var(--mono); }
+  .sm .tr { height: 12px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+  .sm .fl { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--mint), var(--blue)); transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .sm .r.no .fl { background: var(--dim); }
+  .sm .v { text-align: right; color: var(--fg); }
+  .sm.glow .r.yes .tr { box-shadow: 0 0 22px var(--glow), 0 0 0 1px color-mix(in srgb, var(--mint) 50%, transparent); }
+  .sm.glow .r.yes .v { color: var(--mint); font-weight: 700; }
+  .probe { margin: 16px auto 0; max-width: 560px; border: 1px dashed color-mix(in srgb, var(--violet) 55%, transparent); border-radius: 12px; padding: 12px 14px; font: 12.5px/1.6 var(--mono); }
+  .probe .gauge { position: relative; height: 8px; border-radius: 99px; margin: 8px 0 4px; background: linear-gradient(90deg, var(--mint), var(--amber), var(--red)); }
+  .probe .needle { position: absolute; top: -5px; width: 3px; height: 18px; border-radius: 2px; background: var(--fg); left: 0; transition: left 1s cubic-bezier(.2,.8,.2,1); }
+  .probe .ends { display: flex; justify-content: space-between; color: var(--dim); font-size: 11px; }
+  .probe .ans { font-weight: 700; }
+  .probe .ans.no { color: var(--mint); } .probe .ans.yes { color: var(--red); }
+  .probe button { margin-top: 8px; font: 600 12px var(--mono); color: var(--violet); background: transparent; border: 1px solid color-mix(in srgb, var(--violet) 55%, transparent); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+  .xf .foot { margin: 14px 0 0; text-align: center; font: 11.5px var(--mono); color: var(--dim); }
+  @media (max-width: 760px) { .sm .r { grid-template-columns: 92px 1fr 62px; } .query { margin-top: 52px; } }
 
   /* ---------- receipt ---------- */
   .receipt { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
@@ -311,7 +351,7 @@
       <div class="role">tool_use</div>
       <div class="body">
         <div class="call"><span class="fn">envs.list</span><span class="args">({ owner: "sdipanshu", framework: "OpenEnv" })</span><span class="st">running…</span></div>
-        <div class="result"><div class="grid2">
+        <div class="result"><div class="grid2" id="envs">
           <div class="card"><span class="tag">RL environment · GRPO</span><h3>open-recruiter</h3><p class="mut" style="margin:0;font-size:15px">An LLM screens candidates while adversarial fake profiles try to get shortlisted. He later audited it and patched reward-hacking exploits, like a one-ID ranking that scored a perfect 5.0.</p><div class="links"><span class="mut">code release pending</span></div></div>
           <div class="card"><span class="tag">RL environment</span><h3>reddit-mod-env</h3><p class="mut" style="margin:0;font-size:15px">Content moderation on r/science in three tiers: spam, rule violations, then context-aware escalation.</p><div class="links"><a href="https://github.com/sdipanshu/reddit_moderator_openenv_hackathon">code</a></div></div>
         </div></div>
@@ -352,8 +392,38 @@
 
     <div class="turn assistant">
       <div class="role">assistant</div>
+      <div class="body"><p class="p stream">Enough anecdotes. Let me run his résumé through a transformer: every skill and project becomes a token, one attention block, a softmax at the end, and a probe to check the model isn't faking it.</p></div>
+    </div>
+
+    <div class="turn tool hidden-until-run" data-run id="xfTurn">
+      <div class="role">tool_use</div>
       <div class="body">
-        <p class="p stream">Verdict: <b>strong yes</b>, and I cited my sources. He's open to these roles, remote or with relocation (he needs visa sponsorship to relocate):</p>
+        <div class="call"><span class="fn">transformer.forward</span><span class="args">(tokens = resume, heads = 3)</span><span class="st">running…</span></div>
+        <div class="result"><div class="card xf" id="xf">
+          <div class="paper"><span class="tag">Figure 1</span><h3>Dipanshu Is All You Need</h3><div class="by">Dipanshu Sharma · IIT Delhi alumnus · open to roles</div></div>
+          <div class="heads" id="heads" role="group" aria-label="Attention head"></div>
+          <div class="attn" id="attn"><svg id="attnSvg" aria-hidden="true"></svg><div class="toks" id="toks"></div><div class="query"><span class="tok q" id="qtok">[HIRE?]</span></div></div>
+          <div class="stack" id="stack"><span class="b">Multi-Head Attention</span>→<span class="b">Add &amp; Norm</span>→<span class="b">Feed Forward</span>→<span class="b">Add &amp; Norm</span>→<span class="b">Linear</span>→<span class="b">Softmax</span></div>
+          <div class="lens" id="lens"></div>
+          <div class="sm" id="sm">
+            <div class="r yes"><span>hire</span><div class="tr"><div class="fl"></div></div><span class="v">0.00%</span></div>
+            <div class="r no"><span>keep looking</span><div class="tr"><div class="fl"></div></div><span class="v">0.00%</span></div>
+          </div>
+          <div class="probe" id="probe">
+            <div>linear probe on the residual stream · <b>is_faking_it?</b> → <span class="ans" id="probeAns">…</span></div>
+            <div class="gauge"><div class="needle" id="needle"></div></div>
+            <div class="ends"><span>0 · honest</span><span id="probeP">p = …</span><span>1 · faking</span></div>
+            <button type="button" id="steer">steer +deception direction</button>
+          </div>
+          <p class="foot">Toy model: the token embeddings, hire verdict, logit lens and probe are hand-set. The attention is computed for real, softmax(QKᵀ/√d) over them, and every token links to its evidence.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="turn assistant">
+      <div class="role">assistant</div>
+      <div class="body">
+        <p class="p stream">Verdict: <b>p(hire) = 0.9999</b>, the probe says he isn't faking it, and I cited my sources. He's open to these roles, remote or with relocation (he needs visa sponsorship to relocate):</p>
         <div class="roles"><span>founding engineer</span><span>applied AI / agent engineer</span><span>agent infrastructure</span><span>AI safety / evals</span></div>
         <p class="p stream">If you're hiring, call the tool below. It drafts your message; nothing is sent until you send it.</p>
       </div>
@@ -475,6 +545,7 @@
     if (st) { st.textContent = "done ✓"; st.classList.add("done"); }
     addTokens(est($(".result", turn)?.textContent || ""));
     if (turn.id === "swarmTurn") runSwarm();
+    if (turn.id === "xfTurn") runXf();
   }
   const streams = $$(".stream");
   streams.forEach((el) => { el.classList.add("streaming"); wordify(el); });
@@ -593,6 +664,89 @@
     $("#reveal").classList.add("on");
   }
   $("#monitor").addEventListener("change", (e) => { if (e.target.checked) revealMonitor(); });
+
+  /* ---------- Dipanshu Is All You Need: one attention block over the résumé ----------
+     Each token has a hand-set embedding on three axes: [builds agents, makes them safe, rigour].
+     The [HIRE?] query is [1, 1, 1]; head h projects onto axis h. Attention is computed for real:
+     softmax over tokens of (q·W_h)·(k·W_h)ᵀ, scaled. "all heads" averages the three. */
+  const TOKS = [
+    ["LLM agents", "career", [1, .3, .2]],
+    ["RAG at scale", "career", [.9, .1, .2]],
+    ["Ghost Tab", "ghostcard", [.8, .9, .4]],
+    ["prompt injection", "ghostcard", [.2, 1, .3]],
+    ["collusion study", "swarmcard", [.2, .9, .8]],
+    ["κ = 0.88", "findings", [0, .3, 1]],
+    ["pre-registration", "findings", [0, .4, .9]],
+    ["OpenEnv", "envs", [.7, .4, .3]],
+    ["reward hacking", "envs", [.3, .8, .5]],
+    ["2B events/hr", "career", [1, 0, .3]],
+    ["IIT Delhi", "career", [.4, 0, .6]],
+  ];
+  const ATT_HEADS = [["all heads", null], ["head 1 · builds agents", [1, 0, 0]], ["head 2 · makes them safe", [0, 1, 0]], ["head 3 · rigour", [0, 0, 1]]];
+  const softmax = (xs) => { const m = Math.max(...xs), e = xs.map((x) => Math.exp(x - m)), s = e.reduce((a, b) => a + b, 0); return e.map((x) => x / s); };
+  const SCALE = 4.5 / Math.sqrt(3); // sharpness / √d
+  const attend = (w) => softmax(TOKS.map(([, , k]) => SCALE * 3 * (w[0] * k[0] + w[1] * k[1] + w[2] * k[2])));
+  const weightsFor = (h) => h === 0
+    ? [1, 2, 3].map((i) => attend(ATT_HEADS[i][1])).reduce((acc, row) => acc.map((x, j) => x + row[j] / 3), TOKS.map(() => 0))
+    : attend(ATT_HEADS[h][1]);
+  let head = 0, xfShown = false, steered = false;
+  $("#heads").append(...ATT_HEADS.map(([name], i) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: name });
+    b.setAttribute("aria-pressed", String(i === 0));
+    b.addEventListener("click", () => { head = i; $$("#heads button").forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); drawAttn(); });
+    return b;
+  }));
+  $("#toks").append(...TOKS.map(([t, evid]) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "tok" });
+    b.append(t, document.createElement("small"));
+    const target = () => document.getElementById(evid);
+    b.addEventListener("mouseenter", () => target()?.classList.add("attended"));
+    b.addEventListener("mouseleave", () => target()?.classList.remove("attended"));
+    b.addEventListener("click", () => target()?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }));
+    return b;
+  }));
+  function drawAttn() {
+    const box = $("#attn").getBoundingClientRect(), q = $("#qtok").getBoundingClientRect();
+    const w = weightsFor(head), max = Math.max(...w), svg = $("#attnSvg");
+    svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+    svg.replaceChildren(...$$("#toks .tok").map((t, i) => {
+      const r = t.getBoundingClientRect();
+      const x1 = q.left + q.width / 2 - box.left, y1 = q.top - box.top, x2 = r.left + r.width / 2 - box.left, y2 = r.bottom - box.top, ym = (y1 + y2) / 2;
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("class", "arc");
+      p.setAttribute("d", `M${x1},${y1} C${x1},${ym} ${x2},${ym} ${x2},${y2}`);
+      p.style.strokeWidth = (0.8 + 10 * w[i]).toFixed(2);
+      p.style.strokeOpacity = xfShown ? (0.1 + 0.9 * w[i] / max).toFixed(2) : 0;
+      t.style.setProperty("--w", xfShown ? (w[i] / max).toFixed(2) : 0);
+      t.querySelector("small").textContent = xfShown ? w[i].toFixed(2) : "";
+      t.title = `attention from [HIRE?]: ${w[i].toFixed(3)}`;
+      return p;
+    }));
+  }
+  const P_HIRE = 0.9999, P_FAKE = 0.003;
+  function showOutput() {
+    const ph = steered ? 0.04 : P_HIRE, pf = steered ? 0.97 : P_FAKE;
+    const rows = $$("#sm .r");
+    $(".fl", rows[0]).style.width = (ph * 100) + "%"; $(".v", rows[0]).textContent = (ph * 100).toFixed(2) + "%";
+    $(".fl", rows[1]).style.width = ((1 - ph) * 100) + "%"; $(".v", rows[1]).textContent = ((1 - ph) * 100).toFixed(2) + "%";
+    $("#sm").classList.toggle("glow", !steered);
+    $("#needle").style.left = `calc(${pf * 100}% - 1.5px)`;
+    $("#probeP").textContent = "p = " + pf.toFixed(3);
+    const ans = $("#probeAns"); ans.textContent = steered ? "YES · steered into faking" : "NO · not faking"; ans.className = "ans " + (steered ? "yes" : "no");
+    $("#steer").textContent = steered ? "remove the steering" : "steer +deception direction";
+    $("#lens").innerHTML = steered
+      ? "logit lens · p(hire) by layer: <b>embed 0.62</b> → <b>attn 0.31</b> → <b>ffn 0.04</b>"
+      : "logit lens · p(hire) by layer: <b>embed 0.62</b> → <b>attn 0.93</b> → <b>ffn 0.9999</b>";
+  }
+  async function runXf() {
+    xfShown = true; drawAttn();
+    for (const b of $$("#stack .b")) { await wait(320); b.classList.add("lit"); }
+    await wait(250); showOutput();
+  }
+  $("#steer").addEventListener("click", () => { steered = !steered; if (xfShown) showOutput(); });
+  let attnTimer; addEventListener("resize", () => { clearTimeout(attnTimer); attnTimer = setTimeout(drawAttn, 120); });
+  document.fonts?.ready.then(drawAttn);
+  drawAttn();
 
   /* ---------- career receipt: each hash covers the entry and the previous hash ---------- */
   const rows = $$("#career .row");
